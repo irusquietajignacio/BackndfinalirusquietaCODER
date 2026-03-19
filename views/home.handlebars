@@ -1,0 +1,62 @@
+<div class="home-container">
+  <h1>🏪 Bienvenido a Nuestra Tienda</h1>
+
+  <div class="home-content">
+    <p>Explora nuestros productos y agrega lo que más te guste al carrito.</p>
+
+    <div class="home-buttons">
+      <a href="/products" class="btn btn-primary btn-large">
+        Ver Productos →
+      </a>
+    </div>
+  </div>
+</div>
+
+<style>
+  .home-container {
+    max-width: 800px;
+    margin: 60px auto;
+    text-align: center;
+    color: white;
+  }
+
+  .home-container h1 {
+    font-size: 3em;
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+  }
+
+  .home-content {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 40px;
+    border-radius: 10px;
+    backdrop-filter: blur(10px);
+  }
+
+  .home-content p {
+    font-size: 1.3em;
+    margin-bottom: 30px;
+  }
+
+  .home-buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn-large {
+    padding: 15px 40px;
+    font-size: 1.1em;
+  }
+</style>
+
+<!-- Lista de productos -->
+<div class="products-container">
+  <h2 style="margin-bottom: 20px; color: #333;">📦 Productos</h2>
+  <div class="product-count">
+    Total de productos:
+    <strong id="productCount">0</strong>
+  </div>
+  <div id="productsList" class="products-grid"></div>
+</div>

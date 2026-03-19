@@ -1,0 +1,128 @@
+<!-- Vista de listado de productos con paginación -->
+<div class="products-container">
+  <h1>Productos</h1>
+
+  <!-- Filtros y búsqueda -->
+  <div class="filters-section">
+    <form method="GET" action="/products" class="filters-form">
+      <div class="filter-group">
+        <label for="query">Filtrar por categoría o disponibilidad:</label>
+        <input
+          type="text"
+          id="query"
+          name="query"
+          placeholder="ej: Electronics, available, unavailable"
+        />
+      </div>
+
+      <div class="filter-group">
+        <label for="sort">Ordenar por precio:</label>
+        <select id="sort" name="sort">
+          <option value="">Sin ordenar</option>
+          <option value="asc">Ascendente</option>
+          <option value="desc">Descendente</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="limit">Productos por página:</label>
+        <select id="limit" name="limit">
+          <option value="10">10</option>
+          <option value="20">20</option>
+          <option value="50">50</option>
+        </select>
+      </div>
+
+      <button type="submit" class="btn-search">Buscar</button>
+    </form>
+  </div>
+
+  <!-- Grid de productos -->
+  {{#if products}}
+    <div class="products-grid">
+      {{#each products}}
+        <div class="product-card">
+          <div class="product-header">
+            <h3>{{this.title}}</h3>
+            <span class="product-category">{{this.category}}</span>
+          </div>
+
+          <div class="product-body">
+            <p class="product-description">{{this.description}}</p>
+            <p class="product-price">${{this.price}}</p>
+            <p class="product-stock">
+              Stock:
+              <strong>{{this.stock}}</strong>
+              {{#if (eq this.stock 0)}}
+                <span class="unavailable">(No disponible)</span>
+              {{/if}}
+            </p>
+          </div>
+
+          <div class="product-footer">
+            <!-- Opción 1: Ver detalles -->
+            <a href="/products/{{this._id}}" class="btn btn-primary">Ver
+              Detalles</a>
+
+            <!-- Opción 2: Agregar al carrito directo -->
+            {{#if (gt this.stock 0)}}
+              <button
+                class="btn btn-success add-to-cart"
+                data-product-id="{{this._id}}"
+              >
+                Agregar al Carrito
+              </button>
+            {{else}}
+              <button class="btn btn-disabled" disabled>Sin Stock</button>
+            {{/if}}
+          </div>
+        </div>
+      {{/each}}
+    </div>
+  {{else}}
+    <p class="no-products">No se encontraron productos</p>
+  {{/if}}
+
+  <!-- Paginación -->
+  {{#if (gt totalPages 1)}}
+    <div class="pagination">
+      {{#if hasPrevPage}}
+        <a href="{{prevLink}}" class="btn btn-pagination">← Anterior</a>
+      {{else}}
+        <button class="btn btn-pagination" disabled>← Anterior</button>
+      {{/if}}
+
+      <span class="page-info">
+        Página
+        {{page}}
+        de
+        {{totalPages}}
+      </span>
+
+      {{#if hasNextPage}}
+        <a href="{{nextLink}}" class="btn btn-pagination">Siguiente →</a>
+      {{else}}
+        <button class="btn btn-pagination" disabled>Siguiente →</button>
+      {{/if}}
+    </div>
+  {{/if}}
+</div>
+
+<!-- Script para agregar al carrito -->
+<script>
+  // Helper para comparación en Handlebars no nativa if (!Handlebars.helpers.eq)
+  { Handlebars.registerHelper("eq", function (a, b) { return a === b; }); } if
+  (!Handlebars.helpers.gt) { Handlebars.registerHelper("gt", function (a, b) {
+  return a > b; }); } document.querySelectorAll(".add-to-cart").forEach((btn) =>
+  { btn.addEventListener("click", async (e) => { const productId =
+  btn.dataset.productId; // Para agregar al carrito, primero necesitas un
+  carbito // Aquí puedes implementar la lógica para obtener el cartId del
+  usuario // o crear uno nuevo const cartId = localStorage.getItem("cartId"); if
+  (!cartId) { alert("Necesitas un carrito. Crea uno primero."); return; } try {
+  const response = await fetch(`/api/carts/${cartId}/products/${productId}`, {
+  method: "POST", headers: { "Content-Type": "application/json" }, body:
+  JSON.stringify({ quantity: 1 }), }); if (response.ok) { alert("Producto
+  agregado al carrito"); } else { alert("Error al agregar producto"); } } catch
+  (error) { console.error("Error:", error); alert("Error al agregar producto");
+  } }); });
+</script>

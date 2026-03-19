@@ -1,0 +1,190 @@
+<!-- Vista de detalle de producto -->
+<div class="product-detail-container">
+  <div class="product-detail">
+    <div class="product-detail-header">
+      <a href="/products" class="btn btn-back">← Volver a Productos</a>
+      <h1>{{product.title}}</h1>
+    </div>
+
+    <div class="product-detail-body">
+      <div class="product-info">
+        <p class="product-category">Categoría:
+          <strong>{{product.category}}</strong></p>
+        <p class="product-code">Código: <strong>{{product.code}}</strong></p>
+
+        <p class="product-description">
+          <strong>Descripción:</strong><br />
+          {{product.description}}
+        </p>
+
+        <div class="product-pricing">
+          <p class="product-price">
+            Precio:
+            <span class="price-value">${{product.price}}</span>
+          </p>
+          <p class="product-stock">
+            Stock disponible:
+            <strong>{{product.stock}}</strong>
+          </p>
+        </div>
+
+        {{#if product.thumbnails}}
+          <div class="product-thumbnails">
+            <p><strong>Imágenes:</strong></p>
+            <ul>
+              {{#each product.thumbnails}}
+                <li><a href="{{this}}" target="_blank">{{this}}</a></li>
+              {{/each}}
+            </ul>
+          </div>
+        {{/if}}
+      </div>
+
+      <!-- Botón agregar al carrito -->
+      <div class="product-actions">
+        {{#if (gt product.stock 0)}}
+          <form id="add-to-cart-form" class="add-to-cart-form">
+            <div class="quantity-selector">
+              <label for="quantity">Cantidad:</label>
+              <input
+                type="number"
+                id="quantity"
+                name="quantity"
+                min="1"
+                max="{{product.stock}}"
+                value="1"
+              />
+            </div>
+            <button type="submit" class="btn btn-success btn-large">
+              Agregar al Carrito
+            </button>
+          </form>
+        {{else}}
+          <p class="out-of-stock">Este producto no está disponible</p>
+        {{/if}}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .product-detail-container {
+    max-width: 800px;
+    margin: 2rem auto;
+    padding: 2rem;
+  }
+
+  .product-detail-header {
+    margin-bottom: 2rem;
+  }
+
+  .btn-back {
+    display: inline-block;
+    margin-bottom: 1rem;
+  }
+
+  .product-info {
+    background: #f9f9f9;
+    padding: 2rem;
+    border-radius: 8px;
+    margin-bottom: 2rem;
+  }
+
+  .product-description {
+    margin: 1rem 0;
+    line-height: 1.6;
+  }
+
+  .product-pricing {
+    margin: 1.5rem 0;
+    padding: 1rem 0;
+    border-top: 1px solid #ddd;
+    border-bottom: 1px solid #ddd;
+  }
+
+  .price-value {
+    font-size: 1.5rem;
+    color: #27ae60;
+    font-weight: bold;
+  }
+
+  .product-thumbnails {
+    margin-top: 1.5rem;
+  }
+
+  .product-thumbnails ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .product-thumbnails li {
+    margin: 0.5rem 0;
+  }
+
+  .product-thumbnails a {
+    color: #3498db;
+    text-decoration: none;
+  }
+
+  .product-thumbnails a:hover {
+    text-decoration: underline;
+  }
+
+  .product-actions {
+    text-align: center;
+  }
+
+  .add-to-cart-form {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .quantity-selector {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .quantity-selector input {
+    width: 60px;
+    padding: 0.5rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+  }
+
+  .btn-large {
+    padding: 0.75rem 2rem;
+    font-size: 1rem;
+  }
+
+  .out-of-stock {
+    color: #e74c3c;
+    font-weight: bold;
+    font-size: 1.2rem;
+  }
+</style>
+
+<script>
+  // Helper para comparación en Handlebars if (!Handlebars.helpers.gt) {
+  Handlebars.registerHelper("gt", function (a, b) { return a > b; }); } const
+  form = document.getElementById("add-to-cart-form"); if (form) {
+  form.addEventListener("submit", async (e) => { e.preventDefault(); const
+  productId = "{{product._id}}"; const quantity = parseInt(
+  document.getElementById("quantity").value ); let cartId =
+  localStorage.getItem("cartId"); // Si no hay carrito, crear uno primero if
+  (!cartId) { try { const createResponse = await fetch("/api/carts", { method:
+  "POST", headers: { "Content-Type": "application/json" }, }); const createData
+  = await createResponse.json(); cartId = createData.payload._id;
+  localStorage.setItem("cartId", cartId); } catch (error) { alert("Error al
+  crear carrito"); return; } } // Agregar producto al carrito try { const
+  response = await fetch( `/api/carts/${cartId}/products/${productId}`, {
+  method: "POST", headers: { "Content-Type": "application/json" }, body:
+  JSON.stringify({ quantity }), } ); if (response.ok) { alert(`${quantity}
+  producto(s) agregado(s) al carrito`); // Redirigir al carrito
+  window.location.href = `/carts/${cartId}`; } else { alert("Error al agregar
+  producto"); } } catch (error) { console.error("Error:", error); alert("Error
+  al agregar producto"); } }); }
+</script>

@@ -1,0 +1,272 @@
+<!-- Vista del carrito -->
+<div class="cart-container">
+  <div class="cart-header">
+    <h1>Mi Carrito</h1>
+    <a href="/products" class="btn btn-back">← Continuar Comprando</a>
+  </div>
+
+  {{#if cart.products}}
+    {{#if (gt cart.products.length 0)}}
+      <div class="cart-content">
+        <!-- Tabla de productos -->
+        <div class="cart-items">
+          <table class="cart-table">
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Precio</th>
+                <th>Cantidad</th>
+                <th>Subtotal</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{#each cart.products}}
+                <tr data-product-id="{{this.product._id}}">
+                  <td>
+                    <a href="/products/{{this.product._id}}">
+                      {{this.product.title}}
+                    </a>
+                  </td>
+                  <td>${{this.product.price}}</td>
+                  <td>
+                    <div class="quantity-control">
+                      <button
+                        class="btn-qty decrease-qty"
+                        data-product-id="{{this.product._id}}"
+                      >
+                        -
+                      </button>
+                      <span class="qty-value">{{this.quantity}}</span>
+                      <button
+                        class="btn-qty increase-qty"
+                        data-product-id="{{this.product._id}}"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </td>
+                  <td>${{multiply this.product.price this.quantity}}</td>
+                  <td>
+                    <button
+                      class="btn btn-danger remove-product"
+                      data-product-id="{{this.product._id}}"
+                    >
+                      Eliminar
+                    </button>
+                  </td>
+                </tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Resumen del carrito -->
+        <div class="cart-summary">
+          <h3>Resumen</h3>
+          <div class="summary-item">
+            <span>Total Productos:</span>
+            <span>{{cart.products.length}}</span>
+          </div>
+          <div class="summary-item total">
+            <span>Total:</span>
+            <span>${{total}}</span>
+          </div>
+
+          <div class="cart-actions">
+            <button class="btn btn-primary" id="checkout-btn">
+              Proceder al Pago
+            </button>
+            <button class="btn btn-danger" id="clear-cart-btn">
+              Vaciar Carrito
+            </button>
+          </div>
+        </div>
+      </div>
+    {{else}}
+      <p class="empty-cart">El carrito está vacío</p>
+      <a href="/products" class="btn btn-primary">Comprar Productos</a>
+    {{/if}}
+  {{else}}
+    <p class="empty-cart">El carrito está vacío</p>
+    <a href="/products" class="btn btn-primary">Comprar Productos</a>
+  {{/if}}
+</div>
+
+<style>
+  .cart-container {
+    max-width: 1000px;
+    margin: 2rem auto;
+    padding: 2rem;
+  }
+
+  .cart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+  }
+
+  .cart-content {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 2rem;
+  }
+
+  .cart-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+  }
+
+  .cart-table thead {
+    background: #f0f0f0;
+  }
+
+  .cart-table th,
+  .cart-table td {
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+  }
+
+  .cart-table th {
+    font-weight: bold;
+  }
+
+  .cart-table tr:hover {
+    background: #f9f9f9;
+  }
+
+  .quantity-control {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .btn-qty {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid #ddd;
+    background: white;
+    cursor: pointer;
+    border-radius: 4px;
+  }
+
+  .btn-qty:hover {
+    background: #f0f0f0;
+  }
+
+  .qty-value {
+    min-width: 30px;
+    text-align: center;
+    display: inline-block;
+  }
+
+  .cart-summary {
+    background: #f9f9f9;
+    padding: 1.5rem;
+    border-radius: 8px;
+    height: fit-content;
+    position: sticky;
+    top: 2rem;
+  }
+
+  .cart-summary h3 {
+    margin-top: 0;
+  }
+
+  .summary-item {
+    display: flex;
+    justify-content: space-between;
+    margin: 1rem 0;
+    padding: 0.5rem 0;
+  }
+
+  .summary-item.total {
+    font-weight: bold;
+    font-size: 1.3rem;
+    border-top: 2px solid #ddd;
+    padding-top: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  .cart-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+
+  .empty-cart {
+    text-align: center;
+    font-size: 1.2rem;
+    color: #7f8c8d;
+    padding: 2rem;
+  }
+
+  .remove-product {
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+  }
+
+  @media (max-width: 768px) {
+    .cart-content {
+      grid-template-columns: 1fr;
+    }
+
+    .cart-summary {
+      position: static;
+    }
+
+    .cart-table {
+      font-size: 0.9rem;
+    }
+
+    .cart-table th,
+    .cart-table td {
+      padding: 0.5rem;
+    }
+  }
+</style>
+
+<script>
+  // Helpers para Handlebars if (!Handlebars.helpers.gt) {
+  Handlebars.registerHelper("gt", function (a, b) { return a > b; }); } if
+  (!Handlebars.helpers.multiply) { Handlebars.registerHelper("multiply",
+  function (a, b) { return (a * b).toFixed(2); }); } const cartId = "{{cartId}}";
+  // Aumentar cantidad document.querySelectorAll(".increase-qty").forEach((btn)
+  => { btn.addEventListener("click", async (e) => { const productId =
+  btn.dataset.productId; const currentQty = parseInt(
+  btn.parentElement.querySelector(".qty-value").textContent ); try { const
+  response = await fetch( `/api/carts/${cartId}/products/${productId}`, {
+  method: "PUT", headers: { "Content-Type": "application/json" }, body:
+  JSON.stringify({ quantity: currentQty + 1 }), } ); if (response.ok) {
+  location.reload(); } } catch (error) { console.error("Error:", error); } });
+  }); // Disminuir cantidad
+  document.querySelectorAll(".decrease-qty").forEach((btn) => {
+  btn.addEventListener("click", async (e) => { const productId =
+  btn.dataset.productId; const currentQty = parseInt(
+  btn.parentElement.querySelector(".qty-value").textContent ); if (currentQty >
+  1) { try { const response = await fetch(
+  `/api/carts/${cartId}/products/${productId}`, { method: "PUT", headers: {
+  "Content-Type": "application/json" }, body: JSON.stringify({ quantity:
+  currentQty - 1 }), } ); if (response.ok) { location.reload(); } } catch
+  (error) { console.error("Error:", error); } } }); }); // Eliminar producto
+  document.querySelectorAll(".remove-product").forEach((btn) => {
+  btn.addEventListener("click", async (e) => { const productId =
+  btn.dataset.productId; if (confirm("¿Confirmar eliminación del producto?")) {
+  try { const response = await fetch(
+  `/api/carts/${cartId}/products/${productId}`, { method: "DELETE", headers: {
+  "Content-Type": "application/json" }, } ); if (response.ok) {
+  location.reload(); } } catch (error) { console.error("Error:", error); } } });
+  }); // Vaciar carrito
+  document.getElementById("clear-cart-btn")?.addEventListener("click", async ()
+  => { if (confirm("¿Vaciar todo el carrito?")) { try { const response = await
+  fetch(`/api/carts/${cartId}`, { method: "DELETE", headers: { "Content-Type":
+  "application/json" }, }); if (response.ok) { alert("Carrito vaciado");
+  location.reload(); } } catch (error) { console.error("Error:", error); } } });
+  // Checkout document.getElementById("checkout-btn")?.addEventListener("click",
+  () => { alert("Funcionalidad de pago próximamente"); });
+</script>
